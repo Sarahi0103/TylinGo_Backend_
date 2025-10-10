@@ -40,7 +40,7 @@ class PersonajeController extends Controller
             'es_oferta' => 'boolean',
             'categoria' => 'nullable|string',
             'videojuego' => 'nullable|string',
-            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
         ]);
 
         if ($request->hasFile('imagen')) {
@@ -87,7 +87,7 @@ class PersonajeController extends Controller
             'es_oferta' => 'boolean',
             'categoria' => 'nullable|string',
             'videojuego' => 'nullable|string',
-            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
         ]);
 
         if ($request->hasFile('imagen')) {

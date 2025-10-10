@@ -7,6 +7,8 @@ use App\Http\Controllers\MonedaController;
 use App\Http\Controllers\SkinController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\MercadoPagoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,6 +28,13 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 // Public API Routes (no authentication required)
 Route::prefix('v1')->group(function () {
     
+    // Productos (General - todos los tipos)
+    Route::get('/productos', [ProductoController::class, 'apiIndex']);
+    Route::get('/productos/juego/{juego}', [ProductoController::class, 'apiByGame']);
+    Route::get('/productos/destacados', [ProductoController::class, 'apiDestacados']);
+    Route::get('/productos/ofertas-diarias', [ProductoController::class, 'apiOfertasDiarias']);
+    Route::get('/productos/buscar', [ProductoController::class, 'apiSearch']);
+    
     // Personajes
     Route::get('/personajes', [PersonajeController::class, 'apiIndex']);
     Route::get('/personajes/{personaje}', [PersonajeController::class, 'apiShow']);
@@ -41,6 +50,15 @@ Route::prefix('v1')->group(function () {
     // Avatares
     Route::get('/avatares', [AvatarController::class, 'apiIndex']);
     Route::get('/avatares/{avatar}', [AvatarController::class, 'apiShow']);
+    
+    // MercadoPago - Configuración pública
+    Route::get('/mercadopago/config', [MercadoPagoController::class, 'getPublicConfig']);
+    
+    // MercadoPago - Crear preferencia (público para pruebas)
+    Route::post('/mercadopago/preference', [MercadoPagoController::class, 'createPreference']);
+    
+    // MercadoPago - Webhook (debe estar sin autenticación)
+    Route::post('/mercadopago/webhook', [MercadoPagoController::class, 'webhook']);
 });
 
 // Protected API Routes (authentication required)
@@ -53,4 +71,7 @@ Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::put('/carrito/items/{item}', [CarritoController::class, 'apiUpdateItem']);
     Route::delete('/carrito/items/{item}', [CarritoController::class, 'apiDestroyItem']);
     Route::post('/carrito/{carrito}/checkout', [CarritoController::class, 'apiCheckout']);
+    
+    // MercadoPago - Crear preferencia de pago (requiere autenticación)
+    Route::post('/mercadopago/create-preference', [MercadoPagoController::class, 'createPreference']);
 });

@@ -1,0 +1,244 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Producto;
+use App\Models\Personaje;
+use App\Models\Skin;
+use App\Models\Moneda;
+use App\Models\Avatar;
+use Illuminate\Http\Request;
+
+class ProductoController extends Controller
+{
+    /**
+     * Get all products (combines all product types)
+     * GET /api/v1/productos
+     */
+    public function apiIndex(Request $request)
+    {
+        $query = collect();
+        
+        // Obtener todos los tipos de productos
+        $personajes = Personaje::orderBy('fecha_publicacion', 'desc')->get();
+        $skins = Skin::orderBy('fecha_publicacion', 'desc')->get();
+        $monedas = Moneda::orderBy('fecha_publicacion', 'desc')->get();
+        $avatares = Avatar::orderBy('fecha_publicacion', 'desc')->get();
+        
+        // Agregar tipo a cada producto
+        $personajes->each(function($item) {
+            $item->tipo_producto = 'personaje';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $skins->each(function($item) {
+            $item->tipo_producto = 'skin';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $monedas->each(function($item) {
+            $item->tipo_producto = 'moneda';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $avatares->each(function($item) {
+            $item->tipo_producto = 'avatar';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        
+        // Combinar todos los productos
+        $productos = $personajes->concat($skins)->concat($monedas)->concat($avatares);
+        
+        // Filtrar por videojuego si se proporciona
+        if ($request->has('videojuego')) {
+            $productos = $productos->filter(function($producto) use ($request) {
+                return strtolower($producto->videojuego) === strtolower($request->videojuego);
+            });
+        }
+        
+        // Filtrar por categoría si se proporciona
+        if ($request->has('categoria')) {
+            $productos = $productos->filter(function($producto) use ($request) {
+                return strtolower($producto->categoria) === strtolower($request->categoria);
+            });
+        }
+        
+        // Filtrar solo ofertas si se solicita
+        if ($request->has('ofertas') && $request->ofertas == 'true') {
+            $productos = $productos->filter(function($producto) {
+                return $producto->es_oferta == true;
+            });
+        }
+        
+        // Búsqueda por nombre
+        if ($request->has('search')) {
+            $searchTerm = strtolower($request->search);
+            $productos = $productos->filter(function($producto) use ($searchTerm) {
+                return str_contains(strtolower($producto->nombre), $searchTerm) ||
+                       str_contains(strtolower($producto->descripcion ?? ''), $searchTerm);
+            });
+        }
+        
+        // Ordenar por fecha de publicación
+        $productos = $productos->sortByDesc('fecha_publicacion')->values();
+        
+        return response()->json($productos);
+    }
+    
+    /**
+     * Get products by game
+     * GET /api/v1/productos/juego/{juego}
+     */
+    public function apiByGame($juego)
+    {
+        // Log para debug
+        \Log::info("Buscando productos para juego: {$juego}");
+        
+        // ILIKE es case-insensitive en PostgreSQL
+        $personajes = Personaje::where('videojuego', 'ILIKE', "%{$juego}%")
+            ->orderBy('fecha_publicacion', 'desc')
+            ->get();
+        $skins = Skin::where('videojuego', 'ILIKE', "%{$juego}%")
+            ->orderBy('fecha_publicacion', 'desc')
+            ->get();
+        $monedas = Moneda::where('videojuego', 'ILIKE', "%{$juego}%")
+            ->orderBy('fecha_publicacion', 'desc')
+            ->get();
+        $avatares = Avatar::where('videojuego', 'ILIKE', "%{$juego}%")
+            ->orderBy('fecha_publicacion', 'desc')
+            ->get();
+        
+        \Log::info("Resultados - Personajes: {$personajes->count()}, Skins: {$skins->count()}, Monedas: {$monedas->count()}, Avatares: {$avatares->count()}");
+        
+        $personajes->each(function($item) {
+            $item->tipo_producto = 'personaje';
+            // Agregar URL completa de la imagen
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $skins->each(function($item) {
+            $item->tipo_producto = 'skin';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $monedas->each(function($item) {
+            $item->tipo_producto = 'moneda';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $avatares->each(function($item) {
+            $item->tipo_producto = 'avatar';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        
+        $productos = $personajes->concat($skins)->concat($monedas)->concat($avatares);
+        
+        return response()->json($productos);
+    }
+    
+    /**
+     * Get featured/destacados products
+     * GET /api/v1/productos/destacados
+     */
+    public function apiDestacados()
+    {
+        // ILIKE es case-insensitive en PostgreSQL
+        $personajes = Personaje::where('rareza', 'ILIKE', 'legendario')
+            ->orderBy('fecha_publicacion', 'desc')
+            ->take(4)
+            ->get();
+        $skins = Skin::where('rareza', 'ILIKE', 'legendario')
+            ->orderBy('fecha_publicacion', 'desc')
+            ->take(4)
+            ->get();
+        
+        $personajes->each(function($item) {
+            $item->tipo_producto = 'personaje';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $skins->each(function($item) {
+            $item->tipo_producto = 'skin';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        
+        $productos = $personajes->concat($skins)->shuffle()->take(8);
+        
+        return response()->json($productos);
+    }
+    
+    /**
+     * Get daily deals/ofertas diarias
+     * GET /api/v1/productos/ofertas-diarias
+     */
+    public function apiOfertasDiarias()
+    {
+        $personajes = Personaje::where('es_oferta', true)
+            ->orderBy('fecha_publicacion', 'desc')
+            ->take(4)
+            ->get();
+        $skins = Skin::where('es_oferta', true)
+            ->orderBy('fecha_publicacion', 'desc')
+            ->take(4)
+            ->get();
+        
+        $personajes->each(function($item) {
+            $item->tipo_producto = 'personaje';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $skins->each(function($item) {
+            $item->tipo_producto = 'skin';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        
+        $productos = $personajes->concat($skins);
+        
+        return response()->json($productos);
+    }
+    
+    /**
+     * Search products
+     * GET /api/v1/productos/buscar?q=termino
+     */
+    public function apiSearch(Request $request)
+    {
+        $query = $request->input('q', '');
+        
+        if (empty($query)) {
+            return response()->json([]);
+        }
+        
+        // ILIKE es case-insensitive en PostgreSQL
+        $personajes = Personaje::where('nombre', 'ILIKE', "%{$query}%")
+            ->orWhere('descripcion', 'ILIKE', "%{$query}%")
+            ->orWhere('categoria', 'ILIKE', "%{$query}%")
+            ->get();
+            
+        $skins = Skin::where('nombre', 'ILIKE', "%{$query}%")
+            ->orWhere('descripcion', 'ILIKE', "%{$query}%")
+            ->orWhere('categoria', 'ILIKE', "%{$query}%")
+            ->get();
+            
+        $monedas = Moneda::where('nombre', 'ILIKE', "%{$query}%")
+            ->orWhere('descripcion', 'ILIKE', "%{$query}%")
+            ->get();
+            
+        $avatares = Avatar::where('nombre', 'ILIKE', "%{$query}%")
+            ->orWhere('descripcion', 'ILIKE', "%{$query}%")
+            ->get();
+        
+        $personajes->each(function($item) {
+            $item->tipo_producto = 'personaje';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $skins->each(function($item) {
+            $item->tipo_producto = 'skin';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $monedas->each(function($item) {
+            $item->tipo_producto = 'moneda';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        $avatares->each(function($item) {
+            $item->tipo_producto = 'avatar';
+            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        });
+        
+        $productos = $personajes->concat($skins)->concat($monedas)->concat($avatares);
+        
+        return response()->json($productos);
+    }
+}
