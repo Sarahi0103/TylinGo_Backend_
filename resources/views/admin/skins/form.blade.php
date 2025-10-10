@@ -1,142 +1,179 @@
-<form action="{{ $action }}" method="POST" enctype="multipart/form-data">
+<form action="{{ $action }}" method="POST" enctype="multipart/form-data" class="space-y-6">
     @csrf
     @if($method !== 'POST')
         @method($method)
     @endif
 
-    <div class="mb-3">
-        <label for="nombre" class="form-label">Nombre *</label>
-        <input type="text" class="form-control @error('nombre') is-invalid @enderror" 
-               id="nombre" name="nombre" value="{{ old('nombre', $skin->nombre ?? '') }}" required>
+    <!-- Nombre -->
+    <div>
+        <label for="nombre" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+            Nombre *
+        </label>
+        <input type="text" 
+               class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg px-4 py-3 text-blue-100 placeholder-gray-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('nombre') border-red-500 @enderror" 
+               id="nombre" name="nombre" value="{{ old('nombre', $skin->nombre ?? '') }}" 
+               placeholder="Ej: Golden AK-47" required>
         @error('nombre')
-            <div class="invalid-feedback">{{ $message }}</div>
+            <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
         @enderror
     </div>
 
-    <div class="mb-3">
-        <label for="descripcion" class="form-label">Descripción</label>
-        <textarea class="form-control @error('descripcion') is-invalid @enderror" 
-                  id="descripcion" name="descripcion" rows="4">{{ old('descripcion', $skin->descripcion ?? '') }}</textarea>
+    <!-- Descripción -->
+    <div>
+        <label for="descripcion" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+            Descripción
+        </label>
+        <textarea class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg px-4 py-3 text-blue-100 placeholder-gray-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('descripcion') border-red-500 @enderror" 
+                  id="descripcion" name="descripcion" rows="4" 
+                  placeholder="Descripción detallada del skin...">{{ old('descripcion', $skin->descripcion ?? '') }}</textarea>
         @error('descripcion')
-            <div class="invalid-feedback">{{ $message }}</div>
+            <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
         @enderror
     </div>
 
-    <div class="row">
-        <div class="col-md-6 mb-3">
-            <label for="videojuego" class="form-label">Videojuego</label>
-            <input type="text" class="form-control @error('videojuego') is-invalid @enderror" 
+    <!-- Videojuego y Categoría -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <label for="videojuego" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+                Videojuego
+            </label>
+            <input type="text" 
+                   class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg px-4 py-3 text-blue-100 placeholder-gray-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('videojuego') border-red-500 @enderror" 
                    id="videojuego" name="videojuego" value="{{ old('videojuego', $skin->videojuego ?? '') }}"
                    placeholder="Ej: Fortnite, CS:GO">
             @error('videojuego')
-                <div class="invalid-feedback">{{ $message }}</div>
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
 
-        <div class="col-md-6 mb-3">
-            <label for="categoria" class="form-label">Categoría</label>
-            <input type="text" class="form-control @error('categoria') is-invalid @enderror" 
+        <div>
+            <label for="categoria" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+                Categoría
+            </label>
+            <input type="text" 
+                   class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg px-4 py-3 text-blue-100 placeholder-gray-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('categoria') border-red-500 @enderror" 
                    id="categoria" name="categoria" value="{{ old('categoria', $skin->categoria ?? '') }}"
                    placeholder="Ej: Armas, Personajes">
             @error('categoria')
-                <div class="invalid-feedback">{{ $message }}</div>
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-6 mb-3">
-            <label for="rareza" class="form-label">Rareza</label>
-            <select class="form-select @error('rareza') is-invalid @enderror" 
+    <!-- Rareza y Etiqueta -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <label for="rareza" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+                Rareza
+            </label>
+            <select class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg px-4 py-3 text-blue-100 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('rareza') border-red-500 @enderror" 
                     id="rareza" name="rareza">
-                <option value="">Seleccionar...</option>
-                <option value="comun" {{ old('rareza', $skin->rareza ?? '') == 'comun' ? 'selected' : '' }}>Común</option>
-                <option value="raro" {{ old('rareza', $skin->rareza ?? '') == 'raro' ? 'selected' : '' }}>Raro</option>
-                <option value="epico" {{ old('rareza', $skin->rareza ?? '') == 'epico' ? 'selected' : '' }}>Épico</option>
-                <option value="legendario" {{ old('rareza', $skin->rareza ?? '') == 'legendario' ? 'selected' : '' }}>Legendario</option>
+                <option value="" class="bg-gray-900">Seleccionar...</option>
+                <option value="comun" class="bg-gray-900" {{ old('rareza', $skin->rareza ?? '') == 'comun' ? 'selected' : '' }}>Común</option>
+                <option value="raro" class="bg-gray-900" {{ old('rareza', $skin->rareza ?? '') == 'raro' ? 'selected' : '' }}>Raro</option>
+                <option value="epico" class="bg-gray-900" {{ old('rareza', $skin->rareza ?? '') == 'epico' ? 'selected' : '' }}>Épico</option>
+                <option value="legendario" class="bg-gray-900" {{ old('rareza', $skin->rareza ?? '') == 'legendario' ? 'selected' : '' }}>Legendario</option>
             </select>
             @error('rareza')
-                <div class="invalid-feedback">{{ $message }}</div>
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
 
-        <div class="col-md-6 mb-3">
-            <label for="etiqueta" class="form-label">Etiqueta</label>
-            <input type="text" class="form-control @error('etiqueta') is-invalid @enderror" 
+        <div>
+            <label for="etiqueta" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+                Etiqueta
+            </label>
+            <input type="text" 
+                   class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg px-4 py-3 text-blue-100 placeholder-gray-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('etiqueta') border-red-500 @enderror" 
                    id="etiqueta" name="etiqueta" value="{{ old('etiqueta', $skin->etiqueta ?? '') }}"
                    placeholder="Ej: exclusivo, temporada">
             @error('etiqueta')
-                <div class="invalid-feedback">{{ $message }}</div>
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-6 mb-3">
-            <label for="precio" class="form-label">Precio *</label>
-            <div class="input-group">
-                <span class="input-group-text">$</span>
-                <input type="number" step="0.01" min="0" 
-                       class="form-control @error('precio') is-invalid @enderror" 
-                       id="precio" name="precio" value="{{ old('precio', $skin->precio ?? '') }}" required>
-                @error('precio')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-        </div>
-
-        <div class="col-md-6 mb-3" id="precio_oferta_container" style="display: {{ old('es_oferta', $skin->es_oferta ?? false) ? 'block' : 'none' }};">
-            <label for="precio_oferta" class="form-label">Precio Oferta</label>
-            <div class="input-group">
-                <span class="input-group-text">$</span>
-                <input type="number" step="0.01" min="0" 
-                       class="form-control @error('precio_oferta') is-invalid @enderror" 
-                       id="precio_oferta" name="precio_oferta" value="{{ old('precio_oferta', $skin->precio_oferta ?? '') }}">
-                @error('precio_oferta')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-        </div>
-    </div>
-
-    <div class="mb-3">
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="es_oferta" 
-                   name="es_oferta" value="1" {{ old('es_oferta', $skin->es_oferta ?? false) ? 'checked' : '' }}
-                   onchange="togglePrecioOferta()">
-            <label class="form-check-label" for="es_oferta">
-                Marcar como oferta
+    <!-- Precio y Precio Oferta -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <label for="precio" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+                Precio *
             </label>
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400 font-bold">$</span>
+                <input type="number" step="0.01" min="0" 
+                       class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg pl-10 pr-4 py-3 text-blue-100 placeholder-gray-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('precio') border-red-500 @enderror" 
+                       id="precio" name="precio" value="{{ old('precio', $skin->precio ?? '') }}" 
+                       placeholder="0.00" required>
+            </div>
+            @error('precio')
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div id="precio_oferta_container" style="display: {{ old('es_oferta', $skin->es_oferta ?? false) ? 'block' : 'none' }};">
+            <label for="precio_oferta" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+                Precio Oferta
+            </label>
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400 font-bold">$</span>
+                <input type="number" step="0.01" min="0" 
+                       class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg pl-10 pr-4 py-3 text-blue-100 placeholder-gray-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('precio_oferta') border-red-500 @enderror" 
+                       id="precio_oferta" name="precio_oferta" value="{{ old('precio_oferta', $skin->precio_oferta ?? '') }}"
+                       placeholder="0.00">
+            </div>
+            @error('precio_oferta')
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
+            @enderror
         </div>
     </div>
 
+    <!-- Checkbox Oferta -->
+    <div class="flex items-center space-x-3">
+        <input type="checkbox" id="es_oferta" name="es_oferta" value="1" 
+               class="w-5 h-5 text-cyan-500 bg-gray-900 border-cyan-500/30 rounded focus:ring-cyan-400" 
+               {{ old('es_oferta', $skin->es_oferta ?? false) ? 'checked' : '' }}
+               onchange="togglePrecioOferta()">
+        <label for="es_oferta" class="text-blue-300 uppercase text-sm font-bold tracking-wider cursor-pointer">
+            Marcar como oferta
+        </label>
+    </div>
+
+    <!-- Imagen Actual -->
     @if($skin && $skin->imagen_path)
-        <div class="mb-3">
-            <label class="form-label">Imagen Actual</label>
-            <div>
-                <img src="{{ $skin->imagen_url }}" alt="{{ $skin->nombre }}" 
-                     class="img-thumbnail" style="max-width: 200px;">
-            </div>
+        <div class="border-2 border-cyan-500/30 rounded-lg p-4">
+            <label class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-3">
+                Imagen Actual
+            </label>
+            <img src="{{ $skin->imagen_url }}" alt="{{ $skin->nombre }}" 
+                 class="rounded-lg border-2 border-cyan-400/50 max-w-xs">
         </div>
     @endif
 
-    <div class="mb-3">
-        <label for="imagen" class="form-label">{{ $skin && $skin->imagen_path ? 'Cambiar Imagen' : 'Imagen' }}</label>
-        <input type="file" class="form-control @error('imagen') is-invalid @enderror" 
+    <!-- Imagen Nueva -->
+    <div>
+        <label for="imagen" class="block text-blue-300 uppercase text-xs font-bold tracking-wider mb-2">
+            {{ $skin && $skin->imagen_path ? 'Cambiar Imagen' : 'Imagen' }}
+        </label>
+        <input type="file" 
+               class="w-full bg-gray-900/50 border-2 border-cyan-500/30 rounded-lg px-4 py-3 text-blue-100 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-cyan-600 file:text-white hover:file:bg-cyan-700 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition @error('imagen') border-red-500 @enderror" 
                id="imagen" name="imagen" accept="image/*">
         @error('imagen')
-            <div class="invalid-feedback">{{ $message }}</div>
+            <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
         @enderror
-        <small class="text-muted">Formatos permitidos: JPG, PNG, GIF. Máximo 2MB</small>
+        <p class="text-gray-500 text-xs mt-2 uppercase tracking-wider">Formatos: JPG, PNG, GIF • Máximo 2MB</p>
     </div>
 
-    <div class="d-grid gap-2">
-        <button type="submit" class="btn btn-primary">
-            <i class="bi bi-save"></i> {{ $skin ? 'Actualizar' : 'Guardar' }} Skin
+    <!-- Botón Submit -->
+    <div class="pt-6 border-t border-cyan-500/30">
+        <button type="submit" class="w-full btn-primary-theme px-6 py-4 rounded-lg flex items-center justify-center space-x-3">
+            <i data-feather="save" class="w-5 h-5"></i>
+            <span class="font-bold uppercase tracking-wider">{{ $skin ? 'Actualizar' : 'Guardar' }} Skin</span>
         </button>
     </div>
 </form>
 
+@push('scripts')
 <script>
 function togglePrecioOferta() {
     const checkbox = document.getElementById('es_oferta');
@@ -150,4 +187,9 @@ function togglePrecioOferta() {
         input.value = '';
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    feather.replace();
+});
 </script>
+@endpush

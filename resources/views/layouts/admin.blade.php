@@ -198,6 +198,28 @@
                         </a>
                     </li>
                 </ul>
+
+                <!-- User Info & Logout -->
+                <div class="p-4 border-t border-unsc/30 mt-auto">
+                    <div class="glass-card p-4 rounded-lg">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-unsc to-secondary flex items-center justify-center">
+                                <i data-feather="shield" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold text-blue-100 truncate">{{ auth()->user()->name ?? 'Admin' }}</p>
+                                <p class="text-xs text-blue-400 uppercase">Administrador</p>
+                            </div>
+                        </div>
+                        <form action="{{ route('admin.logout') }}" method="POST" class="w-full">
+                            @csrf
+                            <button type="submit" class="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-red-600/20 hover:bg-red-600/30 border border-red-500/50 rounded-lg text-red-300 hover:text-red-200 transition">
+                                <i data-feather="log-out" class="w-4 h-4"></i>
+                                <span class="font-bold uppercase text-xs">Cerrar Sesión</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </nav>
         </aside>
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\PersonajeController;
 use App\Http\Controllers\MonedaController;
 use App\Http\Controllers\SkinController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\Admin\AuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,8 +23,15 @@ Route::get('/', function () {
     return redirect()->route('admin.dashboard');
 });
 
-// Admin Routes
+// Admin Authentication Routes (Public)
 Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [AuthController::class, 'login'])->name('login.post');
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+// Admin Routes (Protected)
+Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
     
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
