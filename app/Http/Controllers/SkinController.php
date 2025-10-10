@@ -95,6 +95,23 @@ class SkinController extends Controller
             ->with('success', 'Skin eliminado exitosamente.');
     }
 
+    public function bulkDelete(Request $request)
+    {
+        $ids = explode(',', $request->input('ids'));
+        
+        $skins = Skin::whereIn('id', $ids)->get();
+        
+        foreach ($skins as $skin) {
+            if ($skin->imagen_path) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $skin->imagen_path));
+            }
+            $skin->delete();
+        }
+
+        return redirect()->route('admin.skins.index')
+            ->with('success', count($ids) . ' skin(s) eliminado(s) exitosamente.');
+    }
+
     // API Methods
     public function apiIndex()
     {

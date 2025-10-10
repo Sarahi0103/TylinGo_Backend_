@@ -123,6 +123,27 @@ class PersonajeController extends Controller
             ->with('success', 'Personaje eliminado exitosamente.');
     }
 
+    /**
+     * Bulk delete personajes
+     */
+    public function bulkDelete(Request $request)
+    {
+        $ids = explode(',', $request->input('ids'));
+        
+        $personajes = Personaje::whereIn('id', $ids)->get();
+        
+        foreach ($personajes as $personaje) {
+            // Eliminar imagen
+            if ($personaje->imagen_path) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $personaje->imagen_path));
+            }
+            $personaje->delete();
+        }
+
+        return redirect()->route('admin.personajes.index')
+            ->with('success', count($ids) . ' personaje(s) eliminado(s) exitosamente.');
+    }
+
     // API Methods
     public function apiIndex()
     {

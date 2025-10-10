@@ -29,15 +29,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
     // Personajes
+    Route::post('personajes/bulk-delete', [PersonajeController::class, 'bulkDelete'])->name('personajes.bulk-delete');
     Route::resource('personajes', PersonajeController::class);
     
     // Monedas
+    Route::post('monedas/bulk-delete', [MonedaController::class, 'bulkDelete'])->name('monedas.bulk-delete');
     Route::resource('monedas', MonedaController::class);
     
     // Skins
+    Route::post('skins/bulk-delete', [SkinController::class, 'bulkDelete'])->name('skins.bulk-delete');
     Route::resource('skins', SkinController::class);
     
     // Avatares
+    Route::post('avatares/bulk-delete', [AvatarController::class, 'bulkDelete'])->name('avatares.bulk-delete');
     Route::resource('avatares', AvatarController::class)->parameters([
         'avatares' => 'avatar'
     ]);

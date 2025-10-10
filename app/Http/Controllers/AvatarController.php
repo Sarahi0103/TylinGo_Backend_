@@ -95,6 +95,23 @@ class AvatarController extends Controller
             ->with('success', 'Avatar eliminado exitosamente.');
     }
 
+    public function bulkDelete(Request $request)
+    {
+        $ids = explode(',', $request->input('ids'));
+        
+        $avatares = Avatar::whereIn('id', $ids)->get();
+        
+        foreach ($avatares as $avatar) {
+            if ($avatar->imagen_path) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $avatar->imagen_path));
+            }
+            $avatar->delete();
+        }
+
+        return redirect()->route('admin.avatares.index')
+            ->with('success', count($ids) . ' avatar(es) eliminado(s) exitosamente.');
+    }
+
     // API Methods
     public function apiIndex()
     {

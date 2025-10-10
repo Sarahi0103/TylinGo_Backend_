@@ -95,6 +95,23 @@ class MonedaController extends Controller
             ->with('success', 'Moneda eliminada exitosamente.');
     }
 
+    public function bulkDelete(Request $request)
+    {
+        $ids = explode(',', $request->input('ids'));
+        
+        $monedas = Moneda::whereIn('id', $ids)->get();
+        
+        foreach ($monedas as $moneda) {
+            if ($moneda->imagen_path) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $moneda->imagen_path));
+            }
+            $moneda->delete();
+        }
+
+        return redirect()->route('admin.monedas.index')
+            ->with('success', count($ids) . ' moneda(s) eliminada(s) exitosamente.');
+    }
+
     // API Methods
     public function apiIndex()
     {
