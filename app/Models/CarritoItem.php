@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class CarritoItem extends Model
+{
+    protected $table = 'carrito_items';
+    protected $fillable = ['carrito_id','producto_id','cantidad'];
+    protected $hidden = ['created_at','updated_at'];
+
+    public function carrito()
+    {
+        return $this->belongsTo(Carrito::class, 'carrito_id');
+    }
+
+    public function producto()
+    {
+        return $this->belongsTo(Producto::class, 'producto_id');
+    }
+}
