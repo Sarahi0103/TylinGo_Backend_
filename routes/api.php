@@ -31,6 +31,7 @@ Route::prefix('v1')->group(function () {
     // Productos (General - todos los tipos)
     Route::get('/productos', [ProductoController::class, 'apiIndex']);
     Route::get('/productos/juego/{juego}', [ProductoController::class, 'apiByGame']);
+    Route::get('/productos/disney', [ProductoController::class, 'apiDisneyProducts']);
     Route::get('/productos/destacados', [ProductoController::class, 'apiDestacados']);
     Route::get('/productos/ofertas-diarias', [ProductoController::class, 'apiOfertasDiarias']);
     Route::get('/productos/buscar', [ProductoController::class, 'apiSearch']);

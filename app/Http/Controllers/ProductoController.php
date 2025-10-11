@@ -88,44 +88,89 @@ class ProductoController extends Controller
      */
     public function apiByGame($juego)
     {
-        // Log para debug
-        \Log::info("Buscando productos para juego: {$juego}");
+        // Cache key para mejorar rendimiento
+        $cacheKey = "productos_juego_" . md5(strtolower($juego));
         
-        // ILIKE es case-insensitive en PostgreSQL
-        $personajes = Personaje::where('videojuego', 'ILIKE', "%{$juego}%")
-            ->orderBy('fecha_publicacion', 'desc')
-            ->get();
-        $skins = Skin::where('videojuego', 'ILIKE', "%{$juego}%")
-            ->orderBy('fecha_publicacion', 'desc')
-            ->get();
-        $monedas = Moneda::where('videojuego', 'ILIKE', "%{$juego}%")
-            ->orderBy('fecha_publicacion', 'desc')
-            ->get();
-        $avatares = Avatar::where('videojuego', 'ILIKE', "%{$juego}%")
-            ->orderBy('fecha_publicacion', 'desc')
-            ->get();
-        
-        \Log::info("Resultados - Personajes: {$personajes->count()}, Skins: {$skins->count()}, Monedas: {$monedas->count()}, Avatares: {$avatares->count()}");
-        
-        $personajes->each(function($item) {
-            $item->tipo_producto = 'personaje';
-            // Agregar URL completa de la imagen
-            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
-        });
-        $skins->each(function($item) {
-            $item->tipo_producto = 'skin';
-            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
-        });
-        $monedas->each(function($item) {
-            $item->tipo_producto = 'moneda';
-            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
-        });
-        $avatares->each(function($item) {
-            $item->tipo_producto = 'avatar';
-            $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+        // Intentar obtener desde cache primero
+        $productos = \Cache::remember($cacheKey, 300, function() use ($juego) { // 5 minutos de cache
+            \Log::info("Buscando productos para juego: {$juego}");
+            
+            // Usar query builder directo para evitar problemas con clase abstracta
+            $productos = \DB::table('productos')
+                ->select(['id', 'nombre', 'descripcion', 'precio', 'precio_oferta', 'es_oferta', 
+                         'rareza', 'etiqueta', 'categoria', 'videojuego', 'imagen_path', 'fecha_publicacion', 'tipo'])
+                ->where('videojuego', 'ILIKE', "%{$juego}%")
+                ->orderBy('fecha_publicacion', 'desc')
+                ->limit(200) // Límite total para evitar sobrecargas
+                ->get()
+                ->map(function($item) {
+                    $item->tipo_producto = $item->tipo;
+                    $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+                    return $item;
+                });
+            
+            // Agrupar por tipo para logs
+            $tipos = $productos->groupBy('tipo');
+            $contadores = $tipos->map->count();
+            
+            \Log::info("Resultados - " . $contadores->map(function($count, $tipo) {
+                return ucfirst($tipo) . "s: {$count}";
+            })->implode(', '));
+            
+            return $productos;
         });
         
-        $productos = $personajes->concat($skins)->concat($monedas)->concat($avatares);
+        return response()->json($productos);
+    }
+    
+    /**
+     * Get Disney products specifically (optimized)
+     * GET /api/v1/productos/disney
+     */
+    public function apiDisneyProducts()
+    {
+        // Cache key para productos Disney
+        $cacheKey = "productos_disney_" . date('Y-m-d-H'); // Cache por hora
+        
+        $productos = \Cache::remember($cacheKey, 3600, function() { // 1 hora de cache
+            \Log::info("Buscando productos Disney optimizado");
+            
+            // Términos Disney para buscar
+            $disneyTerms = [
+                'disney', 'infinity', 'kingdom hearts', 'epic mickey', 'increíbles', 'increibles',
+                'moana', 'frozen', 'mickey', 'toy story', 'pixar', 'enredados', 'rapunzel',
+                'bella', 'cenicienta', 'ariel'
+            ];
+            
+            // Una sola consulta optimizada usando Query Builder directo
+            $query = \DB::table('productos')
+                ->select(['id', 'nombre', 'descripcion', 'precio', 'precio_oferta', 'es_oferta', 
+                         'rareza', 'etiqueta', 'categoria', 'videojuego', 'imagen_path', 'fecha_publicacion', 'tipo']);
+            
+            // Agregar condiciones OR para todos los términos Disney
+            $query->where(function($q) use ($disneyTerms) {
+                foreach ($disneyTerms as $term) {
+                    $q->orWhere('videojuego', 'ILIKE', "%{$term}%")
+                      ->orWhere('nombre', 'ILIKE', "%{$term}%")
+                      ->orWhere('descripcion', 'ILIKE', "%{$term}%");
+                }
+            });
+            
+            $productos = $query->orderBy('fecha_publicacion', 'desc')
+                ->limit(200) // Limitar resultados totales
+                ->get()
+                ->unique('id') // Eliminar duplicados por ID
+                ->map(function($item) {
+                    $item->tipo_producto = $item->tipo;
+                    $item->imagen_url = $item->imagen_path ? url($item->imagen_path) : null;
+                    return $item;
+                })
+                ->values(); // Reindexar después de unique
+            
+            \Log::info("Productos Disney encontrados: {$productos->count()}");
+            
+            return $productos;
+        });
         
         return response()->json($productos);
     }
