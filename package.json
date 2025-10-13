@@ -3,7 +3,9 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "serve:local": "php artisan serve",
+        "serve:network": "php artisan serve --host=0.0.0.0"
     },
     "devDependencies": {
         "axios": "^1.6.4",
