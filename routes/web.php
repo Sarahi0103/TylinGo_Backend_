@@ -37,14 +37,17 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
     // Personajes
+    Route::get('personajes/export', [PersonajeController::class, 'export'])->name('personajes.export');
     Route::post('personajes/bulk-delete', [PersonajeController::class, 'bulkDelete'])->name('personajes.bulk-delete');
     Route::resource('personajes', PersonajeController::class);
     
     // Monedas
+    Route::get('monedas/export', [MonedaController::class, 'export'])->name('monedas.export');
     Route::post('monedas/bulk-delete', [MonedaController::class, 'bulkDelete'])->name('monedas.bulk-delete');
     Route::resource('monedas', MonedaController::class);
     
     // Skins
+    Route::get('skins/export', [SkinController::class, 'export'])->name('skins.export');
     Route::post('skins/bulk-delete', [SkinController::class, 'bulkDelete'])->name('skins.bulk-delete');
     Route::resource('skins', SkinController::class);
     

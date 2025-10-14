@@ -3,18 +3,43 @@
 namespace App\Http\Controllers;
 
 use App\Models\Personaje;
+use App\Http\Controllers\Admin\Traits\HasAdvancedFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class PersonajeController extends Controller
 {
+    use HasAdvancedFilters;
+
+    /**
+     * Get the model class for this controller
+     */
+    protected function getModelClass(): string
+    {
+        return Personaje::class;
+    }
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $personajes = Personaje::orderBy('fecha_publicacion', 'desc')->paginate(20);
-        return view('admin.personajes.index', compact('personajes'));
+        $query = Personaje::query();
+        
+        // Apply advanced filters
+        $config = $this->getQueryConfig();
+        $this->applyFilters($query, $request, $config);
+        
+        $perPage = $request->get('per_page', 15);
+        $personajes = $query->paginate($perPage)->withQueryString();
+        
+        // Get filter configuration for the view
+        $filterConfig = $this->getFilterConfig();
+        
+        return view('admin.personajes.index', compact('personajes') + $filterConfig + [
+            'totalResults' => $personajes->total(),
+            'currentFilters' => $request->all()
+        ]);
     }
 
     /**

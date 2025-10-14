@@ -14,6 +14,17 @@
     </a>
 </div>
 
+<!-- Advanced Filters Component -->
+<x-admin-filters 
+    :route="route('admin.personajes.index')"
+    :filters="$filters ?? []"
+    :sort-options="$sortOptions ?? []"
+    :search-fields="$searchFields ?? []"
+    :current-filters="$currentFilters ?? []"
+    :total-results="$totalResults ?? 0"
+    result-text="personajes"
+/>
+
 <!-- Barra de acciones múltiples -->
 <div id="bulk-actions" class="glass-card p-4 mb-6 hidden">
     <div class="flex items-center justify-between">
@@ -21,10 +32,16 @@
             <span class="text-blue-300 font-semibold" id="selected-count">0 seleccionados</span>
             <button onclick="deselectAll()" class="text-blue-400 hover:text-unsc text-sm uppercase">Deseleccionar todos</button>
         </div>
-        <button onclick="deleteSelected()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition flex items-center space-x-2">
-            <i data-feather="trash-2" class="w-4 h-4"></i>
-            <span>ELIMINAR SELECCIONADOS</span>
-        </button>
+        <div class="flex space-x-2">
+            <button onclick="bulkEdit()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg transition flex items-center space-x-2">
+                <i data-feather="edit" class="w-4 h-4"></i>
+                <span>EDITAR</span>
+            </button>
+            <button onclick="deleteSelected()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition flex items-center space-x-2">
+                <i data-feather="trash-2" class="w-4 h-4"></i>
+                <span>ELIMINAR</span>
+            </button>
+        </div>
     </div>
 </div>
 
