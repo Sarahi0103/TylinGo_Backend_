@@ -39,7 +39,8 @@ class DashboardController extends Controller
         
         return view('admin.dashboard', compact('stats', 'analytics', 'recentProducts') + $filterConfig + [
             'totalResults' => $recentProducts->total(),
-            'currentFilters' => $request->all()
+            'currentFilters' => $request->all(),
+            'route' => route('admin.dashboard')
         ]);
     }
 
@@ -98,7 +99,12 @@ class DashboardController extends Controller
             
             // Precios promedio por categoría
             'precios_promedio' => DB::table('productos')
-                ->select('tipo', DB::raw('AVG(precio) as promedio'), DB::raw('MIN(precio) as minimo'), DB::raw('MAX(precio) as maximo'))
+                ->select('tipo', 
+                    DB::raw('AVG(precio) as promedio'), 
+                    DB::raw('MIN(precio) as minimo'), 
+                    DB::raw('MAX(precio) as maximo'),
+                    DB::raw('COUNT(*) as total_productos')
+                )
                 ->groupBy('tipo')
                 ->get()
                 ->keyBy('tipo'),
@@ -108,6 +114,47 @@ class DashboardController extends Controller
                 ->orderBy('precio', 'desc')
                 ->limit(5)
                 ->get(),
+            
+            // Análisis de ofertas
+            'analisis_ofertas' => [
+                'total_ofertas' => DB::table('productos')->where('es_oferta', true)->count(),
+                'valor_ofertas' => DB::table('productos')->where('es_oferta', true)->sum('precio'),
+                'descuento_promedio' => DB::table('productos')
+                    ->where('es_oferta', true)
+                    ->whereNotNull('precio_oferta')
+                    ->select(DB::raw('AVG((precio - precio_oferta) / precio * 100) as descuento_promedio'))
+                    ->first()->descuento_promedio ?? 0,
+            ],
+            
+            // Distribución de precios
+            'rangos_precios' => [
+                'economicos' => DB::table('productos')->where('precio', '<', 50)->count(),
+                'medios' => DB::table('productos')->whereBetween('precio', [50, 200])->count(),
+                'premium' => DB::table('productos')->where('precio', '>', 200)->count(),
+            ],
+            
+            // Productos más recientes por videojuego
+            'recientes_por_juego' => DB::table('productos')
+                ->select('videojuego', DB::raw('MAX(created_at) as ultima_fecha'), DB::raw('count(*) as total'))
+                ->whereNotNull('videojuego')
+                ->groupBy('videojuego')
+                ->orderBy('ultima_fecha', 'desc')
+                ->limit(5)
+                ->get(),
+                
+            // Análisis de completitud de datos
+            'calidad_datos' => [
+                'con_imagen' => DB::table('productos')->whereNotNull('imagen_path')->count(),
+                'con_descripcion' => DB::table('productos')->whereNotNull('descripcion')->count(),
+                'con_videojuego' => DB::table('productos')->whereNotNull('videojuego')->count(),
+                'con_rareza' => DB::table('productos')->whereNotNull('rareza')->count(),
+                'completos' => DB::table('productos')
+                    ->whereNotNull('imagen_path')
+                    ->whereNotNull('descripcion')
+                    ->whereNotNull('videojuego')
+                    ->whereNotNull('rareza')
+                    ->count(),
+            ],
         ];
     }
 
@@ -117,11 +164,14 @@ class DashboardController extends Controller
         
         // Apply basic filters for dashboard
         if ($search = $request->get('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('nombre', 'LIKE', "%{$search}%")
-                  ->orWhere('descripcion', 'LIKE', "%{$search}%")
-                  ->orWhere('videojuego', 'LIKE', "%{$search}%");
-            });
+            $search = trim($search);
+            if (strlen($search) >= 2) {
+                $query->where(function ($q) use ($search) {
+                    $q->whereRaw("LOWER(nombre) LIKE LOWER(?)", ["%{$search}%"])
+                      ->orWhereRaw("LOWER(descripcion) LIKE LOWER(?)", ["%{$search}%"])
+                      ->orWhereRaw("LOWER(videojuego) LIKE LOWER(?)", ["%{$search}%"]);
+                });
+            }
         }
 
         if ($type = $request->get('tipo')) {
@@ -136,10 +186,27 @@ class DashboardController extends Controller
             $query->where('rareza', $rareza);
         }
 
+        // Apply sorting
+        $sort = $request->get('sort', 'created_at:desc');
+        if ($sort && strpos($sort, ':') !== false) {
+            [$field, $direction] = explode(':', $sort);
+            
+            // Validar campos permitidos para seguridad
+            $allowedFields = ['id', 'nombre', 'precio', 'created_at', 'updated_at', 'videojuego', 'rareza'];
+            $allowedDirections = ['asc', 'desc'];
+            
+            if (in_array($field, $allowedFields) && in_array(strtolower($direction), $allowedDirections)) {
+                $query->orderBy($field, $direction);
+            } else {
+                $query->orderBy('created_at', 'desc'); // fallback
+            }
+        } else {
+            $query->orderBy('created_at', 'desc'); // fallback
+        }
+
         $perPage = $request->get('per_page', 10);
         
-        return $query->orderBy('created_at', 'desc')
-                    ->paginate($perPage)
+        return $query->paginate($perPage)
                     ->withQueryString();
     }
 

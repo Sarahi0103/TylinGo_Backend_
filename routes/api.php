@@ -66,9 +66,6 @@ Route::prefix('v1')->group(function () {
     // MercadoPago - Configuración pública
     Route::get('/mercadopago/config', [MercadoPagoController::class, 'getPublicConfig']);
     
-    // MercadoPago - Crear preferencia (público para pruebas)
-    Route::post('/mercadopago/preference', [MercadoPagoController::class, 'createPreference']);
-    
     // MercadoPago - Webhook (debe estar sin autenticación)
     Route::post('/mercadopago/webhook', [MercadoPagoController::class, 'webhook']);
 });

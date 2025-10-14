@@ -24,6 +24,31 @@ class MercadoPagoController extends Controller
      */
     public function createPreference(Request $request)
     {
+        // Log de debugging para ver qué está pasando
+        Log::info('🔒 MercadoPago createPreference - Request recibido', [
+            'headers' => $request->headers->all(),
+            'user_from_sanctum' => auth('sanctum')->user(),
+            'user_from_auth' => auth()->user(),
+            'sanctum_check' => auth('sanctum')->check(),
+            'auth_check' => auth()->check(),
+            'bearer_token' => $request->bearerToken(),
+        ]);
+
+        // Verificar que el usuario esté autenticado
+        if (!auth('sanctum')->check()) {
+            Log::warning('❌ Usuario no autenticado en createPreference');
+            return response()->json([
+                'success' => false,
+                'message' => 'Debes iniciar sesión para proceder con el pago',
+                'code' => 'USER_NOT_AUTHENTICATED'
+            ], 401);
+        }
+
+        Log::info('✅ Usuario autenticado correctamente', [
+            'user_id' => auth('sanctum')->user()->id,
+            'user_name' => auth('sanctum')->user()->name,
+        ]);
+
         try {
             $validated = $request->validate([
                 'items' => 'required|array|min:1',
@@ -79,9 +104,16 @@ class MercadoPagoController extends Controller
                 $preferenceRequest['external_reference'] = $validated['external_reference'];
             }
 
-            // Agregar payer si existe
-            if (isset($validated['payer'])) {
-                $preferenceRequest['payer'] = $validated['payer'];
+            // Agregar información del usuario autenticado
+            $user = auth('sanctum')->user();
+            $preferenceRequest['payer'] = [
+                'email' => $validated['payer']['email'] ?? $user->email,
+                'name' => $validated['payer']['name'] ?? $user->name,
+            ];
+            
+            // Agregar external_reference con ID del usuario si no se proporcionó
+            if (!isset($validated['external_reference'])) {
+                $preferenceRequest['external_reference'] = 'user_' . $user->id . '_' . time();
             }
 
             // Crear la preferencia en MercadoPago

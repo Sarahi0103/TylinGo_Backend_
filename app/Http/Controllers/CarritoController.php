@@ -94,8 +94,36 @@ class CarritoController extends Controller
 
     public function apiCheckout(Carrito $carrito)
     {
+        // Verificar autenticación
+        if (!Auth::check()) {
+            return response()->json([
+                'error' => 'Debes iniciar sesión para proceder con el checkout',
+                'code' => 'USER_NOT_AUTHENTICATED'
+            ], 401);
+        }
+
+        // Verificar autorización
         if ($carrito->user_id !== Auth::id()) {
-            return response()->json(['error' => 'No autorizado'], 403);
+            return response()->json([
+                'error' => 'No autorizado para acceder a este carrito',
+                'code' => 'UNAUTHORIZED_CART_ACCESS'
+            ], 403);
+        }
+
+        // Verificar que el carrito tenga items
+        if ($carrito->items->isEmpty()) {
+            return response()->json([
+                'error' => 'El carrito está vacío',
+                'code' => 'EMPTY_CART'
+            ], 400);
+        }
+
+        // Verificar que el carrito esté activo
+        if ($carrito->estado !== 'activo') {
+            return response()->json([
+                'error' => 'Este carrito ya no está activo',
+                'code' => 'INACTIVE_CART'
+            ], 400);
         }
 
         $carrito->update(['estado' => 'pagado']);

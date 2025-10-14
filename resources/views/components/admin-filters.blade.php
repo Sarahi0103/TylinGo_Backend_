@@ -68,7 +68,7 @@
                     <i data-feather="arrow-up-down" class="inline w-4 h-4 mr-1"></i>
                     Ordenar por
                 </label>
-                <select name="sort" class="admin-select w-full" onchange="this.form.submit()">
+                <select name="sort" class="admin-select w-full" onchange="submitFormWithPosition()">
                     <option value="">Por defecto</option>
                     @foreach($sortOptions as $value => $label)
                         <option value="{{ $value }}" {{ ($currentFilters['sort'] ?? '') == $value ? 'selected' : '' }}>
@@ -84,7 +84,7 @@
                     <i data-feather="list" class="inline w-4 h-4 mr-1"></i>
                     Por página
                 </label>
-                <select name="per_page" class="admin-select w-full" onchange="this.form.submit()">
+                <select name="per_page" class="admin-select w-full" onchange="submitFormWithPosition()">
                     @foreach([10, 25, 50, 100] as $perPage)
                         <option value="{{ $perPage }}" {{ ($currentFilters['per_page'] ?? 15) == $perPage ? 'selected' : '' }}>
                             {{ $perPage }}
@@ -126,7 +126,7 @@
                                 <label class="block text-sm font-medium text-blue-300 mb-1">{{ $filter['label'] }}</label>
                                 
                                 @if($filter['type'] === 'select')
-                                    <select name="{{ $filter['name'] }}" class="admin-select w-full">
+                                    <select name="{{ $filter['name'] }}" class="admin-select w-full" onchange="submitFormWithPosition()">
                                         <option value="">Todos</option>
                                         @foreach($filter['options'] as $value => $label)
                                             <option value="{{ $value }}" {{ ($currentFilters[$filter['name']] ?? '') == $value ? 'selected' : '' }}>
@@ -164,7 +164,7 @@
                                     </div>
                                 
                                 @elseif($filter['type'] === 'boolean')
-                                    <select name="{{ $filter['name'] }}" class="admin-select w-full">
+                                    <select name="{{ $filter['name'] }}" class="admin-select w-full" onchange="submitFormWithPosition()">
                                         <option value="">Todos</option>
                                         <option value="1" {{ ($currentFilters[$filter['name']] ?? '') === '1' ? 'selected' : '' }}>Sí</option>
                                         <option value="0" {{ ($currentFilters[$filter['name']] ?? '') === '0' ? 'selected' : '' }}>No</option>
@@ -319,7 +319,25 @@
 @push('scripts')
 <script>
 function resetFilters() {
-    window.location.href = '{{ $route }}';
+    const currentUrl = new URL('{{ $route }}');
+    // Si estamos en dashboard, agregar hash para mantener posición
+    if (currentUrl.pathname.includes('dashboard')) {
+        window.location.href = '{{ $route }}#productos-section';
+    } else {
+        window.location.href = '{{ $route }}';
+    }
+}
+
+function submitFormWithPosition() {
+    const form = document.getElementById('admin-filters-form');
+    
+    // Si estamos en dashboard, agregar hash para mantener posición
+    const currentUrl = new URL(window.location);
+    if (currentUrl.pathname.includes('dashboard')) {
+        form.action = form.action.split('#')[0] + '#productos-section';
+    }
+    
+    form.submit();
 }
 
 function toggleAdvanced() {
@@ -342,6 +360,13 @@ function removeFilter(filterName) {
     const input = form.querySelector(`[name="${filterName}"]`);
     if (input) {
         input.value = '';
+        
+        // Si estamos en dashboard, agregar hash para mantener posición
+        const currentUrl = new URL(window.location);
+        if (currentUrl.pathname.includes('dashboard')) {
+            form.action = form.action + '#productos-section';
+        }
+        
         form.submit();
     }
 }
@@ -402,6 +427,12 @@ document.addEventListener('DOMContentLoaded', function() {
             // Debounce para texto - esperar a que termine de escribir
             timeout = setTimeout(() => {
                 if (searchValue.length >= 2) { // Mínimo 2 caracteres para buscar
+                    // Si estamos en dashboard, agregar hash para mantener posición
+                    const currentUrl = new URL(window.location);
+                    if (currentUrl.pathname.includes('dashboard')) {
+                        form.action = form.action.split('#')[0] + '#productos-section';
+                    }
+                    
                     isSearching = true;
                     form.submit();
                 }
@@ -432,6 +463,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 fieldTimeout = setTimeout(() => {
                     if (value.length >= 3 || value === '') { // 3 caracteres mínimo para field search
+                        // Si estamos en dashboard, agregar hash para mantener posición
+                        const currentUrl = new URL(window.location);
+                        if (currentUrl.pathname.includes('dashboard')) {
+                            this.form.action = this.form.action.split('#')[0] + '#productos-section';
+                        }
+                        
                         fieldSearching = true;
                         this.form.submit();
                     }
