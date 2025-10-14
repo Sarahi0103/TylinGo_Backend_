@@ -9,6 +9,7 @@ use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MercadoPagoController;
+use App\Http\Controllers\AuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,8 +22,18 @@ use App\Http\Controllers\MercadoPagoController;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// Authentication Routes (Public)
+Route::prefix('v1/auth')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+    
+    // Protected auth routes
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/user', [AuthController::class, 'user']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::get('/validate-token', [AuthController::class, 'validateToken']);
+        Route::get('/tokens', [AuthController::class, 'getTokens']);
+    });
 });
 
 // Public API Routes (no authentication required)
